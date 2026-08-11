@@ -1,0 +1,21 @@
+# Configurações locais com credenciais e tokens
+/config/contasareceber.php
+/config/emitentes.php
+/config/focus.php
+
+# Logs de execução
+/logs/*
+!/logs/.gitkeep
+*.log
+
+# Backups e temporários locais
+/_backup_*/
+*.bak
+*.tmp
+
+# Editor / sistema operacional
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

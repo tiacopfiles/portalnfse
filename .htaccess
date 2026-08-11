@@ -1,0 +1,13 @@
+# Garante que acessar /portal2/nfse (com ou sem barra) abra o index.php
+# Isolado: nao herda as regras do .htaccess do portal2 (Laravel)
+
+DirectoryIndex index.php
+DirectorySlash Off
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /portal2/nfse/
+
+    # Acesso à raiz da pasta (com ou sem barra) -> index.php
+    RewriteRule ^$ index.php [L]
+</IfModule>
