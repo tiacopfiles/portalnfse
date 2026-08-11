@@ -72,14 +72,29 @@ class FocusNfeService {
             $opts[CURLOPT_POSTFIELDS] = json_encode($body);
         }
 
-        $ch = curl_init();
-        curl_setopt_array($ch, $opts);
-        $respBody = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $curlErr  = curl_error($ch);
-        curl_close($ch);
+        $respBody = false;
+        $httpCode = 0;
+        $curlErr = '';
+        $curlErrno = 0;
 
-        if ($curlErr) {
+        // Falhas DNS acontecem antes de a requisicao chegar a Focus, portanto
+        // podem ser repetidas sem risco de duplicar uma emissao.
+        for ($tentativa = 1; $tentativa <= 3; $tentativa++) {
+            $ch = curl_init();
+            curl_setopt_array($ch, $opts);
+            $respBody = curl_exec($ch);
+            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $curlErr = curl_error($ch);
+            $curlErrno = curl_errno($ch);
+            curl_close($ch);
+
+            if ($curlErrno !== CURLE_COULDNT_RESOLVE_HOST || $tentativa === 3) {
+                break;
+            }
+            usleep($tentativa * 500000);
+        }
+
+        if ($curlErrno) {
             return array('ok' => false, 'http' => 0, 'tipo' => 'erro_rede', 'mensagem' => $curlErr);
         }
 
