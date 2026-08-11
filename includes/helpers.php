@@ -911,10 +911,6 @@ function montarPayloadNacional($dados, $emitente, $formulario = array()) {
     $servico = (isset($formulario['servico']) && is_array($formulario['servico']))
         ? $formulario['servico'] : array();
 
-    $ano = (int) arr_get($relatorio, 'ano', date('Y'));
-    $mes = (int) arr_get($relatorio, 'mes', date('n'));
-    $competencia = sprintf('%04d-%02d-01', $ano, $mes);
-
     $aliquota = isset($servico['aliquota']) ? (float) $servico['aliquota'] : (float) $fiscal['aliquota'];
     $valorIssqnApurado = isset($servico['valor_issqn_apurado']) ? (float) $servico['valor_issqn_apurado'] : 0.0;
     // Codigo de tributacao nacional do ISSQN: 6 digitos (cTribNac)
@@ -995,8 +991,10 @@ function montarPayloadNacional($dados, $emitente, $formulario = array()) {
         $dtEmissao = new DateTime('now', new DateTimeZone('America/Sao_Paulo'));
         $dtEmissao->modify('-5 minutes');
         $dataEmissao = $dtEmissao->format('c');
+        $competencia = $dtEmissao->format('Y-m-d');
     } catch (Exception $e) {
         $dataEmissao = date('c', time() - 300);
+        $competencia = date('Y-m-d', time() - 300);
     }
 
     $p = array(
